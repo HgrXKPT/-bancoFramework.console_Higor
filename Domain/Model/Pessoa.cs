@@ -7,4 +7,6 @@
         public string Cpf { get; set; }
 
     }
+
+    
 }
