@@ -7,8 +7,29 @@ internal class Program
         Console.Clear();
         Console.WriteLine("Seja bem vindo ao banco Framework");
         Console.WriteLine("Por favor, identifique-se");
-        Console.WriteLine("");
+        
         var pessoa = Identificacao();
+
+        Console.WriteLine($"Como posso ajudar {pessoa.Nome}?");)
+
+        Console.WriteLine("1 - Deposito");
+        Console.WriteLine("2 - Saque");
+        Console.WriteLine("3 - Sair");
+
+
+        int opt = int.Parse(Console.ReadLine());
+
+        switch (opt)
+        {
+            case 1:
+                break;
+            case 2:
+                break;
+            case 3:
+                break;
+            default:
+                                break;
+        }
     }
 
     static Pessoa Identificacao()
