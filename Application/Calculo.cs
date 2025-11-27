@@ -1,6 +1,8 @@
-﻿namespace Application
+﻿using Domain.Interface;
+
+namespace Application
 {
-    public class Calculo
+    public class Calculo : ICalculo
     {
         public float Soma(float n1, float n2)
         {
