@@ -10,14 +10,10 @@ namespace Domain.Model
 {
     public class Cliente : Pessoa
     {
-        private float _saldo;
+        private decimal _saldo;
 
-        private readonly ICalculo _calculo;
-        public Cliente(ICalculo calc)
-        {
-            _calculo = calc;
-        }
-        public float Saldo
+        public Cliente() { }
+        public decimal Saldo
         {
             get => _saldo;
             set
@@ -27,18 +23,5 @@ namespace Domain.Model
             }
         }
 
-        public void Depositar(float valor)
-           
-        {
-        
-            Saldo = _calculo.Soma(this.Saldo, valor);
-        }
-
-    
-
-        public void Sacar(float valor)
-        {
-            Saldo = _calculo.Subtracao(this.Saldo, valor);
-        }
     }
 }

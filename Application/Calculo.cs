@@ -4,12 +4,12 @@ namespace Application
 {
     public class Calculo : ICalculo
     {
-        public float Soma(float n1, float n2)
+        public decimal Soma(decimal n1,decimal n2)
         {
             return n1 + n2;
         }
 
-        public float Subtracao(float n1, float n2)
+        public decimal Subtracao(decimal n1, decimal n2)
         {
             return n1 - n2;
         }

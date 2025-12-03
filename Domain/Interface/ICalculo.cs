@@ -8,7 +8,10 @@ namespace Domain.Interface
 {
     public interface ICalculo
     {
-        float Soma(float n1, float n2);
-        float Subtracao(float n1, float n2);
+        decimal Soma(decimal n1, decimal n2);
+
+        decimal Subtracao(decimal n1, decimal n2);
+
+
     }
 }
