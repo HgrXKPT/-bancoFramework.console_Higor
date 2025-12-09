@@ -1,27 +1,27 @@
-﻿using Application;
-using Domain.Interface;
-using Domain.Model;
+﻿
 using Microsoft.Extensions.DependencyInjection;
-using Repository;
+
 using bancoFramework.Interfaces;
-using bancoFramework.Service;
-using Application.Services;
+using Microsoft.Extensions.Hosting;
+using bancoFramework.DI;
+
+
 
 public class Program
 {
     static async Task Main(string[] args)
     {
-        var services = new ServiceCollection();
 
-        services.AddScoped<ICalculo, Calculo>();
-        services.AddScoped<IClienteRepository, ClienteRepository>();
-        services.AddScoped<IClienteService, ClienteService>();
-        services.AddScoped<ITerminalService, TerminalService>();
-        services.AddDbContext<AppDbContext>();
+        IHost host = Host.CreateDefaultBuilder(args)
+            .ConfigureServices((context, services) =>
+            {
+                DependencyInjector.addInfrastructure(services);
+            })
+            .Build();
 
-        var provider = services.BuildServiceProvider();
 
-        using(var scope = provider.CreateScope())
+
+        using(var scope = host.Services.CreateScope())
         {
             var terminal = scope.ServiceProvider.GetRequiredService<ITerminalService>();
 

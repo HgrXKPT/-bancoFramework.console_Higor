@@ -6,13 +6,13 @@ using System.Data;
 
 namespace Repository
 {
-    public class ClienteRepository : IClienteRepository
+    public class ClienteEFRepository : IClienteRepository
     {
 
      
         private readonly AppDbContext _context;
 
-        public ClienteRepository( AppDbContext context)
+        public ClienteEFRepository( AppDbContext context)
 
         {
             _context = context;

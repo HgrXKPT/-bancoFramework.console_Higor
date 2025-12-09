@@ -9,5 +9,7 @@ namespace Domain.Interface
     {
         Task Depositar(Cliente cliente , decimal valor);
         Task Sacar(Cliente cliente, decimal valor);
+
+        Task<Cliente> CadastrarCliente(int id, string nome, string cpf, decimal saldoInicial);
     }
 }

@@ -1,18 +1,23 @@
 ﻿using Domain.Interface;
 using Domain.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.Services
 {
     public class ClienteService : IClienteService
     {
         private readonly ICalculo _calculo;
-        private readonly IClienteRepository _clienteRepository;
-        public ClienteService(ICalculo calculo, IClienteRepository clienteRepository) {
+        private readonly IClienteRepository _clienteEfRepository;
+        private readonly IClienteRepository _clienteDapperRepository;
+        public ClienteService(
+            ICalculo calculo, 
+            [FromKeyedServices("ef")]IClienteRepository clienteEfRepository,
+            [FromKeyedServices("dapper")] IClienteRepository clienteDapperRepository
+            ) 
+        {
         _calculo = calculo;
-        _clienteRepository = clienteRepository;
+        _clienteDapperRepository = clienteDapperRepository;
+        _clienteEfRepository = clienteEfRepository;
         }
         public async Task Depositar(Cliente cliente, decimal valor)
         {
@@ -24,7 +29,7 @@ namespace Application.Services
 
             cliente.Saldo = _calculo.Soma(cliente.Saldo, valor);
 
-            await _clienteRepository.AtualizarSaldo(cliente);
+            await _clienteDapperRepository.AtualizarSaldo(cliente);
 
 
         }
@@ -40,7 +45,45 @@ namespace Application.Services
                 throw new InvalidOperationException("Saldo insuficiente para o saque.");
             }
             cliente.Saldo = _calculo.Subtracao(cliente.Saldo, valor);
-            await _clienteRepository.AtualizarSaldo(cliente);
+            await _clienteDapperRepository.AtualizarSaldo(cliente);
+        }
+
+       public async Task<Cliente> CadastrarCliente(int id, string nome, string cpf, decimal saldoInicial)
+        {
+            Verificador validador = new Verificador();
+            
+                List<string> errors = new List<string>();             
+
+                if (!validador.ValidarCpf(cpf))
+                {
+                    errors.Add("CPF inválido");
+                }
+                if (saldoInicial < 0)
+                {
+                    errors.Add("Saldo inválido");
+                }
+
+            Cliente novoCliente = new Cliente
+            {
+                Id = id,
+                Nome = nome,
+                Cpf = cpf,
+                Saldo = saldoInicial
+            };
+
+
+                if (errors.Count > 0)
+                {
+                    throw new ArgumentException(string.Join(", ", errors));
+                }
+    
+            
+
+            Console.Clear();
+
+            await _clienteDapperRepository.CadastrarCliente(novoCliente);
+
+            return novoCliente;
         }
     }
 }

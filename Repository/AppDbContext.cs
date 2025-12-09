@@ -22,6 +22,7 @@ namespace Repository
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
             modelBuilder.Entity<Pessoa>()
                 .Property(p => p.Id)
                 .ValueGeneratedNever();

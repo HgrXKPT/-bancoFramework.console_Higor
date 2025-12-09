@@ -1,27 +1,25 @@
-﻿using Application;
-using bancoFramework.Interfaces;
+﻿using bancoFramework.Interfaces;
 using Domain.Interface;
 using Domain.Model;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using System.Text;
+
 
 namespace bancoFramework.Service
 {
     public class TerminalService : ITerminalService
     {
-        private readonly IClienteRepository _clienteRepository;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IClienteRepository _clienteEfRepository;
+        private readonly IClienteRepository _clienteDapperRepository;
         private readonly IClienteService _clienteService;
 
-        public TerminalService(IClienteRepository clienteRepository, IServiceProvider serviceProvider, IClienteService clienteService)
+        public TerminalService(
+            [FromKeyedServices("ef")]IClienteRepository clienteEfRepository,
+            [FromKeyedServices("dapper")]IClienteRepository clienteDapperRepository,
+            IClienteService clienteService
+            )
         {
-            _clienteRepository = clienteRepository;
-            _serviceProvider = serviceProvider;
+            _clienteEfRepository = clienteEfRepository;
+            _clienteDapperRepository = clienteDapperRepository;
             _clienteService = clienteService;
         }
 
@@ -48,23 +46,35 @@ namespace bancoFramework.Service
                     Console.WriteLine("2 - Saque");
                     Console.WriteLine("3 - Sair");
 
-                    chose= int.Parse(Console.ReadLine());
+                    chose = int.Parse(Console.ReadLine());
                     Console.Clear();
 
                     switch (chose)
                     {
                         case 1:
                             Console.WriteLine("Digite o valor:");
+                            if(!decimal.TryParse(Console.ReadLine(), out valor))
+                            {
+                                Console.WriteLine("Valor de deposito invalido... Aperte qualquer tecla para continuar");
+                                Console.ReadKey();
+                                continue;
 
-                            valor = decimal.Parse(Console.ReadLine());
+                            }
+
                             await _clienteService.Depositar(cliente, valor);
 
                             Console.WriteLine($"Saldo atual é {cliente.Saldo}");
                             break;
                         case 2:
                             Console.WriteLine("Digite o valor:");
-                            valor = decimal.Parse(Console.ReadLine());
-                            //cliente.Sacar(valor);
+                            if(!decimal.TryParse(Console.ReadLine(), out valor))
+                            {
+                                Console.WriteLine("Valor de deposito invalido... Aperte qualquer tecla para continuar");
+                                Console.ReadKey();
+                                continue;
+                            }
+
+
                             await _clienteService.Sacar(cliente, valor);
 
                             Console.WriteLine($"Saldo atual é {cliente.Saldo}");
@@ -90,66 +100,53 @@ namespace bancoFramework.Service
 
         private async Task<Cliente> Identificacao()
         {
-            Verificador validador = new Verificador();
-
-            Cliente cliente = new Cliente();
 
             while (true)
             {
-                List<string> errors = new List<string>();
+                Console.WriteLine("Digite seu número de identificação:");
+                if(!int.TryParse(Console.ReadLine(), out int id))
+                {
+                    Console.WriteLine("Id invalido... Digite o Id novamente");
+                    continue;
+                }
+                
 
-                Console.WriteLine("Seu número de identificação:");
-                int id = int.Parse(Console.ReadLine());
-
-                var existingClient = await _clienteRepository.GetClienteById(id);
+                var existingClient = await _clienteEfRepository.GetClienteById(id);
 
                 if (existingClient != null)
                 {
                     return existingClient;
                 }
 
-                cliente.Id = id;
+                Console.WriteLine("Digite seu nome: ");
+                string nome = Console.ReadLine();
 
-                Console.WriteLine("Seu nome:");
-                cliente.Nome = Console.ReadLine();
+                Console.WriteLine("Digite seu Cpf");
+                string cpf = Console.ReadLine();
 
-                Console.WriteLine("Seu CPF:");
-                cliente.Cpf = Console.ReadLine();
-                if (!validador.ValidarCpf(cliente.Cpf))
+                Console.WriteLine("Digite seu saldo atual");
+                if(!decimal.TryParse(Console.ReadLine(), out decimal saldo))
                 {
-                    errors.Add("CPF inválido");
-                }
-
-                Console.WriteLine("Seu saldo:");
-                var saldo = decimal.TryParse(Console.ReadLine(), out decimal result);
-                if (saldo == false)
-                {
-                    errors.Add("Saldo inválido");
-                }
-                await _clienteService.Depositar(cliente, result);
-
-                if (errors.Count > 0)
-                {
-                    foreach (var error in errors)
-                    {
-                        Console.WriteLine(error);
-                    }
-                    Console.WriteLine("Pedimos os dados novamente");
-                    Console.WriteLine("Pressione qualquer tecla para avançar.");
+                    Console.WriteLine("Saldo invalido... Digite qualquer tecla para continuar");
                     Console.ReadKey();
+                    continue;
                 }
-                else
+                
+
+                try
                 {
-                    Console.WriteLine("Cadastro validado com sucesso");
-                    break;
+                    var cliente = await _clienteService.CadastrarCliente(id, nome, cpf, saldo);
+                    return cliente;
                 }
+                catch (ArgumentException ex)
+                {
+                    Console.WriteLine("Ocorreu um erro: " + ex.Message);
+                    continue;
+
+                }
+
+
             }
-
-            Console.Clear();
-
-            await _clienteRepository.CadastrarCliente(cliente);
-
-            return cliente;
         }
     }
 }
